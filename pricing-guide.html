@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grille Tarifaire — Web Services</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f3ef;
+    --cream: #ede9e1;
+    --gold: #c9a96e;
+    --gold-light: #e8d5b0;
+    --gray: #6b6560;
+    --border: rgba(201,169,110,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 40% at 80% 20%, rgba(201,169,110,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 10% 80%, rgba(201,169,110,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 80px 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 80px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.1s;
+  }
+
+  .header-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(42px, 6vw, 72px);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+
+  .header h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: var(--gray);
+    letter-spacing: 1px;
+  }
+
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    margin: 28px auto;
+    opacity: 0.5;
+  }
+
+  /* Section titles */
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Section blocks */
+  .section {
+    margin-bottom: 72px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards;
+  }
+
+  .section:nth-child(2) { animation-delay: 0.2s; }
+  .section:nth-child(3) { animation-delay: 0.35s; }
+  .section:nth-child(4) { animation-delay: 0.5s; }
+  .section:nth-child(5) { animation-delay: 0.65s; }
+
+  /* Creation table */
+  .creation-grid {
+    display: grid;
+    gap: 2px;
+  }
+
+  .creation-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    padding: 20px 28px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    transition: background 0.3s ease, border-color 0.3s ease;
+    gap: 20px;
+  }
+
+  .creation-row:first-child { border-radius: 4px 4px 0 0; }
+  .creation-row:last-child { border-radius: 0 0 4px 4px; }
+  .creation-row + .creation-row { border-top: none; }
+
+  .creation-row:hover {
+    background: rgba(201,169,110,0.05);
+    border-color: rgba(201,169,110,0.35);
+  }
+
+  .row-label {
+    font-size: 14px;
+    color: var(--white);
+    font-weight: 400;
+  }
+
+  .row-label span {
+    display: block;
+    font-size: 11px;
+    color: var(--gray);
+    margin-top: 3px;
+    font-weight: 300;
+  }
+
+  .price-open {
+    text-align: right;
+  }
+
+  .price-open .amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--white);
+  }
+
+  .price-open .label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .price-min {
+    text-align: right;
+    padding-left: 24px;
+    border-left: 1px solid var(--border);
+  }
+
+  .price-min .amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    color: var(--gray);
+  }
+
+  .price-min .label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--gray);
+    text-transform: uppercase;
+    display: block;
+    margin-top: 2px;
+    opacity: 0.6;
+  }
+
+  /* Maintenance packs */
+  .packs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .pack-card {
+    border: 1px solid var(--border);
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s ease, transform 0.3s ease;
+    background: rgba(255,255,255,0.015);
+  }
+
+  .pack-card:hover {
+    border-color: rgba(201,169,110,0.5);
+    transform: translateY(-2px);
+  }
+
+  .pack-card.premium {
+    background: rgba(201,169,110,0.04);
+    border-color: rgba(201,169,110,0.3);
+  }
+
+  .pack-card.premium::before {
+    content: 'RECOMMANDÉ';
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    font-size: 8px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    border: 1px solid rgba(201,169,110,0.4);
+    padding: 4px 8px;
+  }
+
+  .pack-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .pack-price-monthly {
+    margin-bottom: 28px;
+  }
+
+  .pack-price-monthly .amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .pack-price-monthly .currency {
+    font-size: 16px;
+    color: var(--gold);
+    vertical-align: super;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .pack-price-monthly .period {
+    font-size: 12px;
+    color: var(--gray);
+    margin-left: 4px;
+  }
+
+  .pack-features {
+    list-style: none;
+    margin-bottom: 28px;
+  }
+
+  .pack-features li {
+    font-size: 13px;
+    color: var(--gray);
+    padding: 7px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+
+  .pack-features li::before {
+    content: '—';
+    color: var(--gold);
+    opacity: 0.6;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .pack-annual {
+    background: rgba(201,169,110,0.06);
+    border: 1px solid rgba(201,169,110,0.15);
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .pack-annual .annual-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+
+  .pack-annual .annual-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    color: var(--white);
+  }
+
+  .pack-annual .annual-save {
+    font-size: 10px;
+    color: var(--gold);
+    display: block;
+    text-align: right;
+    margin-top: 2px;
+  }
+
+  /* Schools special */
+  .schools-card {
+    border: 1px solid rgba(201,169,110,0.25);
+    background: rgba(201,169,110,0.03);
+    padding: 40px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 40px;
+    align-items: center;
+    transition: border-color 0.3s ease;
+  }
+
+  .schools-card:hover {
+    border-color: rgba(201,169,110,0.5);
+  }
+
+  .schools-tag {
+    display: inline-block;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(201,169,110,0.3);
+    padding: 5px 10px;
+    margin-bottom: 16px;
+  }
+
+  .schools-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+
+  .schools-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .schools-features li {
+    font-size: 13px;
+    color: var(--gray);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .schools-features li::before {
+    content: '—';
+    color: var(--gold);
+    opacity: 0.5;
+    flex-shrink: 0;
+  }
+
+  .schools-price {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .schools-price .amount {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .schools-price .period {
+    font-size: 12px;
+    color: var(--gray);
+    display: block;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* Rules */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+
+  .rule-item {
+    padding: 20px 24px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: background 0.3s ease;
+  }
+
+  .rule-item:hover {
+    background: rgba(201,169,110,0.04);
+  }
+
+  .rule-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    color: rgba(201,169,110,0.2);
+    line-height: 1;
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+
+  .rule-text {
+    font-size: 13px;
+    color: var(--gray);
+    line-height: 1.6;
+    padding-top: 4px;
+  }
+
+  .rule-text strong {
+    color: var(--white);
+    font-weight: 500;
+    display: block;
+    margin-bottom: 4px;
+    font-size: 13px;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.8s;
+  }
+
+  .footer p {
+    font-size: 11px;
+    color: var(--gray);
+    letter-spacing: 1px;
+  }
+
+  .footer .location {
+    color: var(--gold);
+    opacity: 0.7;
+  }
+
+  /* Animation */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .container { padding: 50px 20px; }
+    .packs-grid { grid-template-columns: 1fr; }
+    .schools-card { grid-template-columns: 1fr; }
+    .schools-price { text-align: left; }
+    .rules-grid { grid-template-columns: 1fr; }
+    .creation-row { grid-template-columns: 1fr; gap: 12px; }
+    .price-min { border-left: none; padding-left: 0; text-align: left; }
+    .price-open { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <span class="header-label">Services Web — El Jadida</span>
+    <h1>Grille <em>Tarifaire</em></h1>
+    <div class="divider"></div>
+    <p class="header-sub">Création de sites web · Maintenance · Suivi mensuel</p>
+  </div>
+
+  <!-- Section 01: Création -->
+  <div class="section">
+    <div class="section-title">01 &nbsp; Création du site</div>
+    <div class="creation-grid">
+
+      <div class="creation-row">
+        <div class="row-label">
+          Médecin · Dentiste · Vétérinaire
+          <span>Site vitrine professionnel, formulaire de contact, SEO de base</span>
+        </div>
+        <div class="price-open">
+          <div class="amount">2 500 – 3 000</div>
+          <span class="label">Prix d'ouverture</span>
+        </div>
+        <div class="price-min">
+          <div class="amount">1 800</div>
+          <span class="label">Minimum</span>
+        </div>
+      </div>
+
+      <div class="creation-row">
+        <div class="row-label">
+          Café · Restaurant
+          <span>Menu en ligne, galerie, intégration réseaux sociaux</span>
+        </div>
+        <div class="price-open">
+          <div class="amount">2 000 – 2 500</div>
+          <span class="label">Prix d'ouverture</span>
+        </div>
+        <div class="price-min">
+          <div class="amount">1 500</div>
+          <span class="label">Minimum</span>
+        </div>
+      </div>
+
+      <div class="creation-row">
+        <div class="row-label">
+          École privée
+          <span>Pages de classe, galerie, annonces, formulaire d'inscription</span>
+        </div>
+        <div class="price-open">
+          <div class="amount">3 500 – 4 500</div>
+          <span class="label">Prix d'ouverture</span>
+        </div>
+        <div class="price-min">
+          <div class="amount">2 500</div>
+          <span class="label">Minimum</span>
+        </div>
+      </div>
+
+      <div class="creation-row">
+        <div class="row-label">
+          Commerce général
+          <span>Site vitrine simple, informations de contact, localisation</span>
+        </div>
+        <div class="price-open">
+          <div class="amount">1 500 – 2 000</div>
+          <span class="label">Prix d'ouverture</span>
+        </div>
+        <div class="price-min">
+          <div class="amount">1 200</div>
+          <span class="label">Minimum</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Section 02: Maintenance packs -->
+  <div class="section">
+    <div class="section-title">02 &nbsp; Packs Maintenance</div>
+    <div class="packs-grid">
+
+      <!-- Standard -->
+      <div class="pack-card">
+        <div class="pack-name">Standard</div>
+        <div class="pack-price-monthly">
+          <span class="currency">MAD</span>
+          <span class="amount">350</span>
+          <span class="period">/ mois</span>
+        </div>
+        <ul class="pack-features">
+          <li>Hébergement & nom de domaine</li>
+          <li>Sauvegardes régulières (backup)</li>
+          <li>Sécurité & mises à jour techniques</li>
+          <li>Support par WhatsApp</li>
+        </ul>
+        <div class="pack-annual">
+          <span class="annual-label">Offre annuelle</span>
+          <div>
+            <div class="annual-price">3 000 MAD</div>
+            <span class="annual-save">Économie : 200 MAD</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Premium -->
+      <div class="pack-card premium">
+        <div class="pack-name">Premium</div>
+        <div class="pack-price-monthly">
+          <span class="currency">MAD</span>
+          <span class="amount">500</span>
+          <span class="period">/ mois</span>
+        </div>
+        <ul class="pack-features">
+          <li>Tout le pack Standard inclus</li>
+          <li>2 mises à jour de contenu / mois</li>
+          <li>Galerie photos & annonces actualisées</li>
+          <li>Contenu envoyé une fois par mois via WhatsApp</li>
+        </ul>
+        <div class="pack-annual">
+          <span class="annual-label">Offre annuelle</span>
+          <div>
+            <div class="annual-price">4 500 MAD</div>
+            <span class="annual-save">Économie : 1 500 MAD</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Section 03: Schools -->
+  <div class="section">
+    <div class="section-title">03 &nbsp; Forfait Écoles Privées</div>
+    <div class="schools-card">
+      <div>
+        <span class="schools-tag">Annuel · Tout inclus</span>
+        <div class="schools-title">Pack École<br>Clé en main</div>
+        <ul class="schools-features">
+          <li>Hébergement & nom de domaine</li>
+          <li>Galerie photos des activités</li>
+          <li>Page annonces & actualités</li>
+          <li>4 mises à jour majeures par an</li>
+          <li>Support WhatsApp prioritaire</li>
+        </ul>
+      </div>
+      <div class="schools-price">
+        <div class="amount">6 500<br>– 7 000</div>
+        <span class="period">MAD / an</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 04: Rules -->
+  <div class="section">
+    <div class="section-title">04 &nbsp; Règles de négociation</div>
+    <div class="rules-grid">
+
+      <div class="rule-item">
+        <div class="rule-num">01</div>
+        <div class="rule-text">
+          <strong>Ne jamais baisser directement</strong>
+          Si le client négocie, retirer une fonctionnalité avant de baisser le prix.
+        </div>
+      </div>
+
+      <div class="rule-item">
+        <div class="rule-num">02</div>
+        <div class="rule-text">
+          <strong>Aucun site sans maintenance</strong>
+          Un site sans suivi, c'est une voiture sans révision. Non négociable.
+        </div>
+      </div>
+
+      <div class="rule-item">
+        <div class="rule-num">03</div>
+        <div class="rule-text">
+          <strong>Paiement annuel : 50/50</strong>
+          50% à la signature, 50% après 6 mois. Jamais en mensuel si offre annuelle.
+        </div>
+      </div>
+
+      <div class="rule-item">
+        <div class="rule-num">04</div>
+        <div class="rule-text">
+          <strong>Pitch médecin</strong>
+          Crédibilité professionnelle + visibilité Google Maps = argument imparable.
+        </div>
+      </div>
+
+      <div class="rule-item">
+        <div class="rule-num">05</div>
+        <div class="rule-text">
+          <strong>Pitch restaurant</strong>
+          Menu en ligne + flux Instagram intégré. Le client voit l'utilité immédiatement.
+        </div>
+      </div>
+
+      <div class="rule-item">
+        <div class="rule-num">06</div>
+        <div class="rule-text">
+          <strong>Pitch école</strong>
+          L'image de l'établissement face aux parents. Budget débloqué sans hésitation.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>Tous les tarifs sont exprimés en <strong>dirhams marocains (MAD)</strong> · TVA non incluse</p>
+    <p style="margin-top: 8px;"><span class="location">El Jadida</span> · 2025–2026</p>
+  </div>
+
+</div>
+</body>
+</html>

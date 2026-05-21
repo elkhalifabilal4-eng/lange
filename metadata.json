@@ -1,0 +1,6 @@
+{
+  "name": "L'Ange Bleu",
+  "description": "Site web officiel de l'établissement scolaire privé L'Ange Bleu à El Jadida.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
